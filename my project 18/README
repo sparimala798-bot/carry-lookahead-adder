@@ -1,0 +1,276 @@
+# 4-bit Carry Look-Ahead Adder using Verilog HDL
+
+## 📌 Project Title
+
+**Design and Simulation of a 4-bit Carry Look-Ahead Adder using Verilog HDL**
+
+## 📖 Introduction
+
+A **Carry Look-Ahead Adder (CLA)** is a fast digital circuit used to add two binary numbers.
+
+A conventional Ripple Carry Adder calculates the carry one stage at a time. This causes propagation delay.
+
+A Carry Look-Ahead Adder improves the speed by calculating the carry signals in advance using **Generate (G)** and **Propagate (P)** signals.
+
+This project implements a 4-bit Carry Look-Ahead Adder using Verilog HDL.
+
+## 🔹 Inputs
+
+* `A[3:0]` – First 4-bit binary number
+* `B[3:0]` – Second 4-bit binary number
+* `Cin` – Input carry
+
+## 🔹 Outputs
+
+* `Sum[3:0]` – 4-bit sum
+* `Cout` – Final carry output
+
+## 🔹 Block Diagram
+
+```text
+             ┌─────────────────────────┐
+ A[3:0] ────►                         │
+             │                         │
+ B[3:0] ────►  4-bit Carry Look-Ahead │────► Sum[3:0]
+             │        Adder            │
+ Cin ───────►│                         │
+             │                         ├────► Cout
+             └─────────────────────────┘
+```
+
+## 🔹 Generate and Propagate
+
+For each bit:
+
+### Generate
+
+```text
+G[i] = A[i] & B[i]
+```
+
+A generate signal becomes `1` when the two input bits generate a carry.
+
+### Propagate
+
+```text
+P[i] = A[i] ^ B[i]
+```
+
+A propagate signal indicates that an incoming carry can propagate to the next stage.
+
+## 🔹 Carry Equations
+
+The carry signals are calculated directly.
+
+### First Carry
+
+```text
+C1 = G0 + P0Cin
+```
+
+### Second Carry
+
+```text
+C2 = G1 + P1G0 + P1P0Cin
+```
+
+### Third Carry
+
+```text
+C3 = G2 + P2G1 + P2P1G0 + P2P1P0Cin
+```
+
+### Fourth Carry
+
+```text
+C4 = G3 + P3G2 + P3P2G1
+     + P3P2P1G0
+     + P3P2P1P0Cin
+```
+
+The final carry is:
+
+```text
+Cout = C4
+```
+
+## 🔹 Sum Equations
+
+The sum of each bit is:
+
+```text
+Sum0 = P0 ^ C0
+Sum1 = P1 ^ C1
+Sum2 = P2 ^ C2
+Sum3 = P3 ^ C3
+```
+
+## 🔹 Verilog Implementation
+
+The Carry Look-Ahead logic is implemented using:
+
+```verilog
+assign P = A ^ B;
+assign G = A & B;
+
+assign C[0] = Cin;
+
+assign C[1] = G[0] |
+              (P[0] & C[0]);
+
+assign C[2] = G[1] |
+              (P[1] & G[0]) |
+              (P[1] & P[0] & C[0]);
+
+assign C[3] = G[2] |
+              (P[2] & G[1]) |
+              (P[2] & P[1] & G[0]) |
+              (P[2] & P[1] & P[0] & C[0]);
+
+assign C[4] = G[3] |
+              (P[3] & G[2]) |
+              (P[3] & P[2] & G[1]) |
+              (P[3] & P[2] & P[1] & G[0]) |
+              (P[3] & P[2] & P[1] & P[0] & C[0]);
+```
+
+## 📊 Verification Table
+
+| A    | B    | Cin | Cout | Sum  |
+| ---- | ---- | :-: | :--: | ---- |
+| 0000 | 0000 |  0  |   0  | 0000 |
+| 0011 | 0101 |  0  |   0  | 1000 |
+| 0111 | 0001 |  0  |   0  | 1000 |
+| 1010 | 0101 |  0  |   0  | 1111 |
+| 1111 | 0001 |  0  |   1  | 0000 |
+| 1111 | 1111 |  0  |   1  | 1110 |
+| 1010 | 0011 |  1  |   0  | 1110 |
+| 1111 | 1111 |  1  |   1  | 1111 |
+
+## 🧪 Testbench
+
+The testbench is stored in:
+
+```text
+carry_lookahead_adder_4bit_tb.v
+```
+
+The testbench verifies different combinations of:
+
+* 4-bit input `A`
+* 4-bit input `B`
+* Input carry `Cin`
+
+The output `Sum` and `Cout` are displayed in the terminal.
+
+## 📊 Expected Simulation Output
+
+```text
+==============================================
+       4-BIT CARRY LOOK-AHEAD ADDER
+==============================================
+ A     B    Cin | Cout  Sum
+----------------------------
+0000  0000    0  |  0    0000
+0011  0101    0  |  0    1000
+0111  0001    0  |  0    1000
+1010  0101    0  |  0    1111
+1111  0001    0  |  1    0000
+1111  1111    0  |  1    1110
+1010  0011    1  |  0    1110
+1111  1111    1  |  1    1111
+----------------------------
+Simulation completed successfully.
+```
+
+## 🛠️ Tools Used
+
+* Verilog HDL
+* Icarus Verilog
+* GTKWave
+* GitHub
+
+## ▶️ How to Run the Simulation
+
+### Step 1: Compile
+
+```bash
+iverilog -o cla_sim carry_lookahead_adder_4bit.v carry_lookahead_adder_4bit_tb.v
+```
+
+### Step 2: Run
+
+```bash
+vvp cla_sim
+```
+
+The expected simulation output will be displayed in the terminal.
+
+## 📁 Project Structure
+
+```text
+4-bit-Carry-Look-Ahead-Adder/
+│
+├── README.md
+├── carry_lookahead_adder_4bit.v
+├── carry_lookahead_adder_4bit_tb.v
+└── simulation_output.txt
+```
+
+## 🎯 Objectives
+
+1. Understand binary addition.
+2. Understand Generate and Propagate concepts.
+3. Design a 4-bit Carry Look-Ahead Adder.
+4. Implement the CLA using Verilog HDL.
+5. Write a Verilog testbench.
+6. Verify the design using simulation.
+7. Understand the advantage of CLA over Ripple Carry Adder.
+
+## ⭐ Advantages
+
+* Faster than a basic Ripple Carry Adder.
+* Carry signals are calculated using look-ahead logic.
+* Reduces carry propagation delay.
+* Suitable for high-speed arithmetic circuits.
+
+## ⚠️ Disadvantages
+
+* More complex logic than a Ripple Carry Adder.
+* Requires more hardware.
+* Circuit complexity increases for larger bit widths.
+
+## 📚 Applications
+
+Carry Look-Ahead Adders are used in:
+
+* Arithmetic Logic Units (ALUs)
+* CPUs
+* Microprocessors
+* Digital signal processing
+* High-speed arithmetic circuits
+* Computer systems
+
+## 🔄 CLA vs Ripple Carry Adder
+
+| Feature           | Ripple Carry Adder | Carry Look-Ahead Adder |
+| ----------------- | ------------------ | ---------------------- |
+| Speed             | Lower              | Higher                 |
+| Carry calculation | Sequential         | Look-ahead             |
+| Hardware          | Simple             | More complex           |
+| Propagation delay | Higher             | Lower                  |
+| Design complexity | Low                | Higher                 |
+
+## ✅ Result
+
+The **4-bit Carry Look-Ahead Adder** was successfully designed and simulated using Verilog HDL.
+
+The simulation results match the expected arithmetic results for all tested input combinations.
+
+## 👨‍💻 Author
+
+**Your Name**
+
+## 📜 License
+
+This project is created for educational and academic purposes.
